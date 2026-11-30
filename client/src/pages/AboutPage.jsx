@@ -1,7 +1,7 @@
 // TODO: replace the placeholder names and IDs with the real team members.
 const team = [
   { name: 'Ayham Alazzam', id: 'ID 2433066', role: 'The Project & Main Structure' },
-  { name: 'Student Name 3', id: 'ID 000000', role: 'Maintenance' },
+  { name: 'Khaled Tahseen', id: 'ID 2232240', role: 'Maintenance' },
 ];
 
 function AboutPage() {
