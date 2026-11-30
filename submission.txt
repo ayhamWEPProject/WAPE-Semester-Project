@@ -5,4 +5,4 @@ Students:
 - Student Name 2 — ID: 2232240
 
 Public GitHub repository URL: github.com/ayhamWEPProject/WAPE-Semester-Project
-Deployed front-end URL (Render Static Site): <wait to get our card> 
+Deployed front-end URL (Render Static Site): https://wape-semester-project.onrender.com/
