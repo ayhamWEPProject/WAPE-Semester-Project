@@ -1,68 +1,37 @@
-# BookShelf — WAPE Semester Project (Milestone 1)
+# Web Vulnerabilities Lab
 
-BookShelf is a React single-page application for browsing a collection of books.
-Users can search by title or author, filter by genre and sort the results — all three work together on the same list.
-
-## Features (Milestone 1)
-
-- Client-side routing with React Router: **Books** (main list), **Login**, **Register**, **About**
-- Shared header/navigation with a mobile menu
-- 12 mock book records loaded from `client/src/data/books.js` into React state
-- Text search + genre filter + sort (title, year, rating, pages) using `filter()` and `sort()`
-- Login and registration forms with client-side validation (placeholders — no real authentication yet)
-- Responsive layout for desktop and mobile
+A MERN site that explains common web vulnerabilities and shows how this site defends against three of them:
+XSS (frontend), NoSQL Injection (backend login) and Broken Access Control (backend edit/delete).
 
 ## Technologies
-
-React 18 (functional components & hooks), React Router 6, Vite, plain CSS.
-
-## Project structure
-
-```
-client/
-  index.html
-  package.json
-  vite.config.js
-  src/
-    main.jsx            # entry point, BrowserRouter
-    App.jsx             # routes
-    index.css           # styles + responsive rules
-    data/books.js       # mock data
-    components/         # Header, FilterBar, BookList, BookCard, FormField
-    pages/              # HomePage, LoginPage, RegisterPage, AboutPage, NotFoundPage
-```
+React, React Router, Axios, Node.js, Express, MongoDB, Mongoose, express-session, bcryptjs.
 
 ## Run locally
+1. `cd server`, copy `.env.example` to `.env` and fill it in, then `npm install` and `npm start`
+2. Optional, once: `npm run seed` adds the 10 records from `client/src/vulns.json`
+3. In another terminal: `cd client`, `npm install`, `npm run dev`, then open http://localhost:5173
 
-Requirements: Node.js 18 or newer.
+## Environment variables (server)
+`MONGO_URL`, `SESSION_SECRET`, `CLIENT_URL`, `DEMO_PASSWORD`, and `NODE_ENV=production` on Render.
 
-```bash
-cd client
-npm install
-npm run dev
-```
+## API
+| Method | Path | Who |
+| --- | --- | --- |
+| GET | /api/vulns | everyone |
+| GET | /api/vulns/:id | everyone |
+| POST | /api/vulns | logged in |
+| PUT | /api/vulns/:id | owner only |
+| DELETE | /api/vulns/:id | owner only |
+| POST | /api/register, /api/login, /api/logout | everyone |
+| GET | /api/me | logged in |
 
-Then open the URL printed in the terminal (usually http://localhost:5173).
-
-To create a production build:
-
-```bash
-npm run build
-```
-
-## Deployment (Render Static Site)
-
-- **Root Directory:** `client`
-- **Build Command:** `npm install && npm run build`
-- **Publish Directory:** `dist`
-- **Redirects/Rewrites:** add a rule — Source `/*`, Destination `/index.html`, Action **Rewrite** (needed so routes like `/about` work on refresh).
-
-Deployed URL: `https://YOUR-SITE.onrender.com`
+## Deployed URLs
+- Site:
+- API:
 
 ## Team
 
 | Name | Student ID | Main contribution |
 |------|-----------|-------------------|
-| Student Name 1 | 000000 | Components & routing |
-| Student Name 2 | 000000 | Filtering, sorting & data |
-| Student Name 3 | 000000 | Styling, responsive design & deployment |
+| Student Name 1 | 2433066 | |
+| Student Name 2 | 2232240 | |
