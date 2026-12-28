@@ -7,4 +7,4 @@
 | Claude (Anthropic) | Study plan, explanations of the code and setup scripts | `run.bat`, `seed.bat` |
 
 All team members have reviewed the code and are able to explain and modify it.
-No credentials, personal information or secret keys were included in AI prompts.
+No credentials, personal information or secret keys were included in AI prompts. 
