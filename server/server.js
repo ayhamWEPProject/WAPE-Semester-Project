@@ -6,8 +6,7 @@ const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const cors = require('cors');
 const User = require('./models/User');
-const Vuln = require('./models/Vuln');
-const LabUser = require('./models/LabUser');
+const Book = require('./models/Book');
 
 const app = express();
 
@@ -20,7 +19,7 @@ app.use(session({
   saveUninitialized: false,
   store: MongoStore.create({ mongoUrl: process.env.MONGO_URL }),
   cookie: {
-    httpOnly: true, // JavaScript can't read the cookie, so XSS can't steal it
+    httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     maxAge: 24 * 60 * 60 * 1000,
@@ -28,7 +27,7 @@ app.use(session({
 }));
 
 const requireAuth = (req, res, next) => {
-  if (!req.session.userId) return res.status(401).json({ error: 'سجّل دخول أول' });
+  if (!req.session.userId) return res.status(401).json({ error: 'Please log in first' });
   next();
 };
 
@@ -36,7 +35,7 @@ const requireAuth = (req, res, next) => {
 app.post('/api/register', async (req, res) => {
   const { username, password } = req.body;
   if (typeof password !== 'string' || password.length < 8)
-    return res.status(400).json({ error: 'كلمة السر 8 أحرف على الأقل' });
+    return res.status(400).json({ error: 'Password must be at least 8 characters' });
   const passwordHash = await bcrypt.hash(password, 10);
   const user = await User.create({ username: String(username), passwordHash });
   req.session.userId = user._id.toString();
@@ -45,10 +44,9 @@ app.post('/api/register', async (req, res) => {
 
 app.post('/api/login', async (req, res) => {
   const { username, password } = req.body;
-  // String() blocks NoSQL injection: {"$ne": null} becomes the text "[object Object]"
   const user = await User.findOne({ username: String(username) }).select('+passwordHash');
   const ok = user && await bcrypt.compare(String(password), user.passwordHash);
-  if (!ok) return res.status(401).json({ error: 'الاسم أو كلمة السر غلط' });
+  if (!ok) return res.status(401).json({ error: 'Wrong username or password' });
   req.session.userId = user._id.toString();
   res.json({ id: user._id, username: user.username });
 });
@@ -62,70 +60,51 @@ app.get('/api/me', requireAuth, async (req, res) => {
   res.json({ id: user._id, username: user.username });
 });
 
-// ---------- Vulnerabilities: CRUD ----------
-app.get('/api/vulns', async (req, res) => {
-  res.json(await Vuln.find().sort('-createdAt'));
+// ---------- Books: CRUD ----------
+app.get('/api/books', async (req, res) => {
+  res.json(await Book.find().sort('-createdAt'));
 });
 
-app.get('/api/vulns/:id', async (req, res) => {
-  const vuln = await Vuln.findById(req.params.id);
-  if (!vuln) return res.status(404).json({ error: 'مش موجودة' });
-  res.json(vuln);
+app.get('/api/books/:id', async (req, res) => {
+  const book = await Book.findById(req.params.id);
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+  res.json(book);
 });
 
-app.post('/api/vulns', requireAuth, async (req, res) => {
-  const { title, type, part, severity, description, fix } = req.body;
-  const vuln = await Vuln.create({ title, type, part, severity, description, fix, owner: req.session.userId });
-  res.status(201).json(vuln);
+app.post('/api/books', requireAuth, async (req, res) => {
+  const { title, author, genre, year } = req.body;
+  const book = await Book.create({ title, author, genre, year, owner: req.session.userId });
+  res.status(201).json(book);
 });
 
-// Blocks Broken Access Control: only the owner passes
+// Only the owner of the book can continue
 const requireOwner = async (req, res, next) => {
-  const vuln = await Vuln.findById(req.params.id);
-  if (!vuln) return res.status(404).json({ error: 'مش موجودة' });
-  if (vuln.owner.toString() !== req.session.userId)
-    return res.status(403).json({ error: 'هذا السجل مش إلك' });
-  req.vuln = vuln;
+  const book = await Book.findById(req.params.id);
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+  if (book.owner.toString() !== req.session.userId)
+    return res.status(403).json({ error: 'This book is not yours' });
+  req.book = book;
   next();
 };
 
-app.put('/api/vulns/:id', requireAuth, requireOwner, async (req, res) => {
-  const { title, type, part, severity, description, fix } = req.body;
-  req.vuln.set({ title, type, part, severity, description, fix });
-  res.json(await req.vuln.save());
+app.put('/api/books/:id', requireAuth, requireOwner, async (req, res) => {
+  const { title, author, genre, year } = req.body;
+  req.book.set({ title, author, genre, year });
+  res.json(await req.book.save());
 });
 
-app.delete('/api/vulns/:id', requireAuth, requireOwner, async (req, res) => {
-  await req.vuln.deleteOne();
+app.delete('/api/books/:id', requireAuth, requireOwner, async (req, res) => {
+  await req.book.deleteOne();
   res.status(204).end();
-});
-
-// ---------- Lab: only the fake LabUser accounts can be attacked ----------
-app.post('/api/lab/login', async (req, res) => {
-  const { username, password } = req.body;
-  const user = req.query.mode === 'vulnerable'
-    ? await LabUser.findOne({ username, password })
-    : await LabUser.findOne({ username: String(username), password: String(password) });
-  if (!user) return res.status(401).json({ error: 'الاسم أو كلمة السر غلط' });
-  req.session.labUser = user.username;
-  res.json({ message: 'دخلت كـ ' + user.username });
-});
-
-app.get('/api/lab/secret/:username', async (req, res) => {
-  if (req.query.mode !== 'vulnerable' && req.params.username !== req.session.labUser)
-    return res.status(403).json({ error: 'هذا السر مش إلك' });
-  const user = await LabUser.findOne({ username: req.params.username });
-  if (!user) return res.status(404).json({ error: 'مش موجود' });
-  res.json({ message: user.username + ': ' + user.secret });
 });
 
 // ---------- Errors (must be last) ----------
 app.use((err, req, res, next) => {
   if (err.name === 'ValidationError' || err.name === 'CastError')
     return res.status(400).json({ error: err.message });
-  if (err.code === 11000) return res.status(409).json({ error: 'الاسم مستخدم' });
+  if (err.code === 11000) return res.status(409).json({ error: 'Username already taken' });
   console.error(err);
-  res.status(500).json({ error: 'صار خطأ بالسيرفر' });
+  res.status(500).json({ error: 'Server error' });
 });
 
 mongoose.connect(process.env.MONGO_URL).then(() => {

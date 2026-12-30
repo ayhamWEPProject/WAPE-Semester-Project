@@ -1,8 +1,8 @@
-Project title: Web Vulnerabilities Lab (Milestone 2)
+Project title: BookShelf — Book Sharing Web Application (Milestone 2)
 
 Students:
-- Student Name 1 — ID: 2433066
-- Student Name 2 — ID: 2232240
+- Ayham Alazzam — ID: 2433066
+- Khaled Tahseen — ID: 2232240
 
 Public GitHub repository URL: https://github.com/ayhamWEPProject/WAPE-Semester-Project
 Final commit hash:

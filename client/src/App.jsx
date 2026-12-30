@@ -3,8 +3,7 @@ import { Routes, Route, Link } from 'react-router-dom';
 import api from './api';
 import List from './pages/List';
 import AuthForm from './pages/AuthForm';
-import VulnForm from './pages/VulnForm';
-import Lab from './pages/Lab';
+import BookForm from './pages/BookForm';
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -21,22 +20,21 @@ export default function App() {
   return (
     <>
       <nav>
-        <Link to="/">الثغرات</Link>
-        <Link to="/lab">المختبر</Link>
-        <Link to="/about">عن المشروع</Link>
-        {user && <Link to="/new">إضافة</Link>}
+        <Link to="/" className="brand">BookShelf</Link>
+        <Link to="/">Books</Link>
+        <Link to="/about">About</Link>
+        {user && <Link to="/new">Add book</Link>}
         {user
-          ? <button onClick={logout}>خروج ({user.username})</button>
-          : <><Link to="/login">دخول</Link><Link to="/register">حساب جديد</Link></>}
+          ? <button onClick={logout}>Logout ({user.username})</button>
+          : <><Link to="/login">Login</Link><Link to="/register">Register</Link></>}
       </nav>
       <main>
         <Routes>
           <Route path="/" element={<List user={user} />} />
           <Route path="/login" element={<AuthForm mode="login" onLogin={setUser} />} />
           <Route path="/register" element={<AuthForm mode="register" onLogin={setUser} />} />
-          <Route path="/new" element={<VulnForm />} />
-          <Route path="/edit/:id" element={<VulnForm />} />
-          <Route path="/lab" element={<Lab />} />
+          <Route path="/new" element={<BookForm />} />
+          <Route path="/edit/:id" element={<BookForm />} />
           <Route path="/about" element={<About />} />
         </Routes>
       </main>
@@ -47,9 +45,9 @@ export default function App() {
 function About() {
   return (
     <>
-      <h1>عن المشروع</h1>
-      <p>موقع بيشرح أشهر ثغرات الويب، وكيف حمينا موقعنا منها.</p>
-      <p>الفريق: اكتب الأسماء هون</p>
+      <h1>About BookShelf</h1>
+      <p>A small app to share books: everyone can browse, and logged-in users can add, edit and delete their own books.</p>
+      <p>Team: Ayham Alazzam (2433066), Khaled Tahseen (2232240)</p>
     </>
   );
 }

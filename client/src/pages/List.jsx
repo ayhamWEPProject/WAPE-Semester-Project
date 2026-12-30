@@ -1,60 +1,52 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
-import VulnCard from './VulnCard';
+import BookCard from './BookCard';
 
 export default function List({ user }) {
-  const [vulns, setVulns] = useState([]);
+  const [books, setBooks] = useState([]);
   const [status, setStatus] = useState('loading');
   const [message, setMessage] = useState('');
-  const [part, setPart] = useState('all');
-  const [sortBy, setSortBy] = useState('severity');
+  const [search, setSearch] = useState('');
+  const [sortBy, setSortBy] = useState('title');
 
   useEffect(() => {
-    api.get('/vulns')
-      .then(res => { setVulns(res.data); setStatus('ready'); })
+    api.get('/books')
+      .then(res => { setBooks(res.data); setStatus('ready'); })
       .catch(() => setStatus('error'));
   }, []);
 
   const remove = async id => {
     try {
-      await api.delete(`/vulns/${id}`);
-      setVulns(vulns.filter(v => v._id !== id));
-      setMessage('انحذفت');
+      await api.delete(`/books/${id}`);
+      setBooks(books.filter(b => b._id !== id));
+      setMessage('Book deleted');
     } catch (err) {
-      setMessage(err.response?.data.error ?? 'ما انحذفت');
+      setMessage(err.response?.data.error ?? 'Could not delete');
     }
   };
 
-  const shown = vulns
-    .filter(v => part === 'all' || v.part === part)
-    .sort((a, b) => sortBy === 'severity' ? b.severity - a.severity : a.title.localeCompare(b.title));
+  const shown = books
+    .filter(b => b.title.toLowerCase().includes(search.trim().toLowerCase()))
+    .sort((a, b) => sortBy === 'year' ? b.year - a.year : a.title.localeCompare(b.title));
 
-  if (status === 'loading') return <p>جاري التحميل...</p>;
-  if (status === 'error') return <p className="error">ما قدرنا نجيب الثغرات</p>;
+  if (status === 'loading') return <p>Loading books...</p>;
+  if (status === 'error') return <p className="error">Could not load the books</p>;
 
   return (
     <>
-      <h1>أشهر ثغرات الويب</h1>
+      <h1>Book Collection</h1>
       <div className="controls">
-        <label>الجزء{' '}
-          <select value={part} onChange={e => setPart(e.target.value)}>
-            <option value="all">الكل</option>
-            <option value="frontend">Frontend</option>
-            <option value="backend">Backend</option>
-          </select>
-        </label>
-        <label>الترتيب{' '}
-          <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
-            <option value="severity">الأخطر أول</option>
-            <option value="title">الاسم</option>
-          </select>
-        </label>
+        <input placeholder="Search by title" value={search} onChange={e => setSearch(e.target.value)} />
+        <select value={sortBy} onChange={e => setSortBy(e.target.value)}>
+          <option value="title">Title (A-Z)</option>
+          <option value="year">Newest first</option>
+        </select>
       </div>
       {message && <p className="ok">{message}</p>}
-      {shown.length === 0 && <p>ما في ثغرات</p>}
-      <div className="list">
-        {shown.map(v => (
-          <VulnCard key={v._id} vuln={v} mine={user?.id === v.owner} onRemove={remove} />
+      {shown.length === 0 && <p>No books found</p>}
+      <div className="grid">
+        {shown.map(b => (
+          <BookCard key={b._id} book={b} mine={user?.id === b.owner} onRemove={remove} />
         ))}
       </div>
     </>

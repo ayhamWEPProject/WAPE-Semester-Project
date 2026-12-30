@@ -1,5 +1,5 @@
 {
-  "name": "vulnlab-server",
+  "name": "bookshelf-server",
   "private": true,
   "scripts": { "start": "node server.js", "seed": "node seed.js" },
   "dependencies": {
