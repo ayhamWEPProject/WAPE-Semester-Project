@@ -5,6 +5,6 @@ Students:
 - Khaled Tahseen — ID: 2232240
 
 Public GitHub repository URL: https://github.com/ayhamWEPProject/WAPE-Semester-Project
-Final commit hash:
+Final commit hash: 9a6ce538972a07b703aafc9d315a4121567dcf0d
 Deployed front-end URL (Render Static Site): https://wape-semester-project.onrender.com/
-Deployed back-end API URL (Render Web Service):
+Deployed back-end API URL (Render Web Service): https://wape-semester-project-api.onrender.com/

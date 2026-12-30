@@ -35,7 +35,7 @@ On Windows, `seed.bat` and `run.bat` do the same steps.
 
 ## Deployed URLs
 - Site: https://wape-semester-project.onrender.com/
-- API:
+- API: https://wape-semester-project-api.onrender.com/
 
 ## Team
 | Name | Student ID | Main contribution |
